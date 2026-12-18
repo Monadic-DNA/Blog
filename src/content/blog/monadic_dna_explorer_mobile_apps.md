@@ -1,14 +1,14 @@
 ---
 title: "Monadic DNA Explorer arrives on Android and iPhone with daily discoveries and an illustrated story of your DNA"
-description: "Explorer is now a native app for Android, with iPhone close behind. It brings a new discovery every day, My DNA Story, encrypted favorites and notes, shareable discovery cards, Apple Health and Health Connect support, and a single shared engine across web and mobile, with your DNA still processed entirely on your device."
-pubDate: 2026-12-16T12:00:00-05:00
+description: "Explorer is now a native app for Android, and a public beta for iPhone is open on TestFlight. It brings a new discovery every day, My DNA Story, encrypted favorites and notes, shareable discovery cards, Apple Health and Health Connect support, and a single shared engine across web and mobile, with your DNA still processed entirely on your device."
+pubDate: 2026-12-21T12:00:00-05:00
 author: "Monadic DNA Team"
 tags: ["mobile", "iOS", "Android", "announcement", "explorer"]
 image: "/Screenshots/20261216_explorer_mobile_hero.png"
 imageFull: "/Screenshots/20261216_explorer_mobile_hero_full.jpg"
 ---
 
-Monadic DNA Explorer now lives on your phone. Explorer for Android is available today on [Google Play](https://play.google.com/store/apps/details?id=com.monadicdna.explorer), and Explorer for iPhone is in App Store review and will follow shortly. Both are fully native apps, and both match your raw DNA file against more than one million published genetic associations right on the device. Over the same two months we redesigned the whole experience, so opening Explorer now feels less like searching a research database and more like getting to know yourself a little better each day.
+Monadic DNA Explorer now lives on your phone. Explorer for Android is available today on [Google Play](https://play.google.com/store/apps/details?id=com.monadicdna.explorer), and Explorer for iPhone is available as a public beta on [TestFlight](https://testflight.apple.com/join/KnPAc4zz), with the App Store release to follow. Both are fully native apps, and both match your raw DNA file against more than one million published genetic associations right on the device. Over the same two months we redesigned the whole experience, so opening Explorer now feels less like searching a research database and more like getting to know yourself a little better each day.
 
 ## A new discovery every day
 
@@ -84,6 +84,8 @@ None of this changes how Explorer treats your data. Your DNA file is read and ma
 
 Monadic DNA Explorer is for education and research. A genetic association doesn't mean you have, or will develop, a condition, and AI explanations can contain mistakes. For medical decisions, talk to a qualified healthcare professional.
 
-Get Explorer for Android on [Google Play](https://play.google.com/store/apps/details?id=com.monadicdna.explorer), or visit [explorer.monadicdna.com](https://explorer.monadicdna.com) to see what's new. We'll share the App Store link as soon as the iPhone app is live.
+Get Explorer for Android on [Google Play](https://play.google.com/store/apps/details?id=com.monadicdna.explorer), or visit [explorer.monadicdna.com](https://explorer.monadicdna.com) to see what's new.
+
+On iPhone, join the beta on [TestFlight](https://testflight.apple.com/join/KnPAc4zz). Install Apple's free TestFlight app, then open the link on your iPhone. You can send us feedback straight from TestFlight, and we'll share the App Store link as soon as the iPhone app is live.
 
 Thank you for supporting privacy-first genomic research and education.
