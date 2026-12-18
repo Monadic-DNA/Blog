@@ -62,17 +62,30 @@ function formatDate(date: Date) {
 
       <!-- Hero image -->
       {post.data.image && (
-        <img
-          src={post.data.image}
-          alt={post.data.title}
-          class="w-full rounded-lg mb-12"
-        />
+        <a href={post.data.imageFull ?? post.data.image} class="block mb-12">
+          <img
+            src={post.data.image}
+            alt={post.data.title}
+            class="w-full rounded-lg"
+          />
+        </a>
       )}
 
       <!-- Article content -->
       <div class="prose prose-lg prose-purple max-w-none">
         <Content />
       </div>
+
+      <!-- Image viewer: click any image in the post to see it full screen -->
+      <dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+        <div class="lightbox-stage">
+          <img class="lightbox-image" alt="" />
+        </div>
+        <p class="lightbox-caption"></p>
+        <button type="button" class="lightbox-button lightbox-close" aria-label="Close">✕</button>
+        <button type="button" class="lightbox-button lightbox-prev" aria-label="Previous image">‹</button>
+        <button type="button" class="lightbox-button lightbox-next" aria-label="Next image">›</button>
+      </dialog>
 
       <!-- Comments section -->
       <div class="mt-12 pt-8 border-t border-gray-200">
@@ -175,3 +188,220 @@ function formatDate(date: Date) {
     </div>
   </article>
 </Layout>
+
+<style>
+  :global(article .prose img), :global(article > div > a > img) {
+    cursor: zoom-in;
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(17, 12, 26, 0.94);
+    overflow: hidden;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(17, 12, 26, 0.94);
+  }
+
+  .lightbox-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lightbox-image {
+    margin: auto;
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 5rem);
+    object-fit: contain;
+    cursor: zoom-in;
+    user-select: none;
+  }
+
+  .lightbox.zoomed .lightbox-image {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+
+  .lightbox-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    width: min(48rem, calc(100vw - 2rem));
+    margin: 0;
+    color: #f3eefb;
+    font-size: 0.95rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .lightbox.zoomed .lightbox-caption {
+    display: none;
+  }
+
+  .lightbox-button {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .lightbox-button:hover, .lightbox-button:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .lightbox-close {
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .lightbox-prev, .lightbox-next {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lightbox-prev {
+    left: 1rem;
+  }
+
+  .lightbox-next {
+    right: 1rem;
+  }
+
+  .lightbox.single .lightbox-prev, .lightbox.single .lightbox-next {
+    display: none;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const article = document.querySelector('article');
+
+  if (dialog && article) {
+    const view = dialog.querySelector('.lightbox-image') as HTMLImageElement;
+    const stage = dialog.querySelector('.lightbox-stage') as HTMLElement;
+    const caption = dialog.querySelector('.lightbox-caption') as HTMLElement;
+    const isImageLink = (href: string) => /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(href);
+
+    // The hero image and every image in the post body, skipping the giscus and share sections.
+    const images = Array.from(article.querySelectorAll<HTMLImageElement>('article > div > a > img, .prose img'));
+    const items = images.map((img) => {
+      const link = img.closest('a');
+      const full = link && isImageLink(link.href) ? link.href : img.currentSrc || img.src;
+      return { img, full };
+    });
+    let index = 0;
+
+    const setZoom = (zoomed: boolean, point?: { x: number; y: number }) => {
+      dialog.classList.toggle('zoomed', zoomed);
+      view.style.width = '';
+      if (!zoomed) return;
+      // Show the image at its real pixel density, then keep the clicked spot under the pointer.
+      const ratio = window.devicePixelRatio || 1;
+      view.style.width = `${Math.max(view.naturalWidth / ratio, window.innerWidth)}px`;
+      if (point) {
+        stage.scrollLeft = point.x * view.offsetWidth - window.innerWidth / 2;
+        stage.scrollTop = point.y * view.offsetHeight - window.innerHeight / 2;
+      }
+    };
+
+    const show = (i: number) => {
+      index = (i + items.length) % items.length;
+      const { img, full } = items[index];
+      setZoom(false);
+      // Start with the already loaded page image, then swap in the sharp copy once it arrives.
+      view.src = img.currentSrc || img.src;
+      view.alt = img.alt;
+      caption.textContent = img.alt;
+      if (full !== view.src) {
+        const sharp = new Image();
+        sharp.onload = () => {
+          if (items[index].full === full) view.src = full;
+        };
+        sharp.src = full;
+      }
+    };
+
+    items.forEach(({ img }, i) => {
+      const target = img.closest('a') ?? img;
+      target.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.classList.toggle('single', items.length < 2);
+        show(i);
+        dialog.showModal();
+      });
+    });
+
+    // When zoomed in, dragging pans the image. A drag shouldn't also count as a click that zooms out.
+    let drag: { x: number; y: number; left: number; top: number; moved: boolean } | null = null;
+    let dragged = false;
+    view.addEventListener('dragstart', (event) => event.preventDefault());
+    view.addEventListener('pointerdown', (event) => {
+      dragged = false;
+      if (!dialog.classList.contains('zoomed') || event.pointerType !== 'mouse') return;
+      drag = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop, moved: false };
+    });
+    window.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      stage.scrollLeft = drag.left - dx;
+      stage.scrollTop = drag.top - dy;
+    });
+    window.addEventListener('pointerup', () => {
+      dragged = drag?.moved ?? false;
+      drag = null;
+    });
+
+    view.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (dragged) {
+        dragged = false;
+        return;
+      }
+      const box = view.getBoundingClientRect();
+      setZoom(!dialog.classList.contains('zoomed'), {
+        x: (event.clientX - box.left) / box.width,
+        y: (event.clientY - box.top) / box.height,
+      });
+    });
+
+    // Clicking the dark area around the image closes the viewer.
+    stage.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lightbox-prev')?.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('.lightbox-next')?.addEventListener('click', () => show(index + 1));
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(index - 1);
+      if (event.key === 'ArrowRight') show(index + 1);
+    });
+
+    dialog.addEventListener('close', () => {
+      setZoom(false);
+      view.removeAttribute('src');
+    });
+  }
+</script>
